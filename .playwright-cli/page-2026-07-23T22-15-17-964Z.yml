@@ -1,0 +1,24 @@
+- main [ref=e2]:
+  - navigation "Main navigation" [ref=e3]:
+    - link "WEDDING DROP" [ref=e4] [cursor=pointer]:
+      - /url: /
+    - link "Open gallery" [ref=e5] [cursor=pointer]:
+      - /url: /planner
+  - generic [ref=e9]:
+    - paragraph [ref=e10]: A PRIVATE PHOTO INBOX
+    - heading "Every angle of the day, captured by the people in it." [level=1] [ref=e11]
+    - paragraph [ref=e12]: One QR code. No app and no guest accounts. Photos arrive privately in the planner's gallery.
+    - generic [ref=e13]:
+      - link "Set up a wedding" [ref=e14] [cursor=pointer]:
+        - /url: /planner
+      - link "Try the guest camera" [ref=e15] [cursor=pointer]:
+        - /url: /demo
+  - region "How it works" [ref=e16]:
+    - article [ref=e17]:
+      - generic [ref=e21]: "01"
+      - heading "Scan and shoot" [level=2] [ref=e22]
+      - paragraph [ref=e23]: The QR code opens directly into a camera-first guest experience.
+    - article [ref=e24]:
+      - generic [ref=e30]: "02"
+      - heading "Keep it private" [level=2] [ref=e31]
+      - paragraph [ref=e32]: Every submitted photo lands together on one simple gallery page.
