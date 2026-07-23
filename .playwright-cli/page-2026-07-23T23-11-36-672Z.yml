@@ -1,0 +1,9 @@
+- generic [active] [ref=f2e1]:
+  - main [ref=f2e2]:
+    - generic [ref=f2e4]:
+      - paragraph [ref=f2e5]: AUGUST 22, 2026
+      - heading "Layla & Omar" [level=1] [ref=f2e6]
+    - paragraph [ref=f2e11]: Opening your camera
+    - button "Choose File" [ref=f2e12]
+  - button "Open Next.js Dev Tools" [ref=f2e18] [cursor=pointer]
+  - alert [ref=f2e22]

@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { ChangeEvent, useCallback, useEffect, useRef, useState } from "react";
 import { getSupabaseBrowser } from "@/lib/supabase-browser";
+import type { WeddingTheme } from "@/lib/types";
 
 type GuestCameraProps = {
   coupleNames: string;
@@ -17,6 +18,7 @@ type GuestCameraProps = {
   token: string;
   uploadOpen?: boolean;
   demo?: boolean;
+  theme?: WeddingTheme;
 };
 
 type CameraState =
@@ -35,6 +37,7 @@ export default function GuestCamera({
   token,
   uploadOpen = true,
   demo = false,
+  theme = "midnight",
 }: GuestCameraProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -230,7 +233,7 @@ export default function GuestCamera({
   }
 
   return (
-    <main className="camera-shell">
+    <main className="camera-shell" data-theme={theme}>
       <header className="camera-header">
         <div>
           <p className="camera-date">{eventDate || "SHARE THE DAY"}</p>

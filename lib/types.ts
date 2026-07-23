@@ -1,9 +1,13 @@
+export type WeddingTheme = "classic" | "garden" | "midnight";
+
 export type Wedding = {
   id: string;
   couple_names: string;
   event_date: string | null;
   public_token: string;
   is_upload_open: boolean;
+  gallery_theme: WeddingTheme;
+  camera_theme: WeddingTheme;
   created_at: string;
 };
 

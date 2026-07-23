@@ -6,6 +6,10 @@ create table if not exists public.weddings (
   event_date date,
   public_token text not null unique default encode(gen_random_bytes(16), 'hex'),
   is_upload_open boolean not null default true,
+  gallery_theme text not null default 'classic'
+    check (gallery_theme in ('classic', 'garden', 'midnight')),
+  camera_theme text not null default 'midnight'
+    check (camera_theme in ('classic', 'garden', 'midnight')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );

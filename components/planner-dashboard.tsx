@@ -6,19 +6,75 @@ import {
   Copy,
   Image as ImageIcon,
   LoaderCircle,
+  Palette,
   QrCode,
+  Save,
   Trash2,
   X,
 } from "lucide-react";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import QRCode from "qrcode";
-import type { GalleryPhoto, Wedding } from "@/lib/types";
+import type { GalleryPhoto, Wedding, WeddingTheme } from "@/lib/types";
 
 type PlannerPayload = {
   wedding: Wedding | null;
   photos: GalleryPhoto[];
   error?: string;
 };
+
+const THEMES: Array<{
+  id: WeddingTheme;
+  name: string;
+  description: string;
+}> = [
+  { id: "classic", name: "Classic", description: "Ivory and warm ink" },
+  { id: "garden", name: "Garden", description: "Soft sage and deep olive" },
+  { id: "midnight", name: "Midnight", description: "Dark, cinematic contrast" },
+];
+
+type ThemePickerProps = {
+  label: string;
+  description: string;
+  value: WeddingTheme;
+  onChange: (theme: WeddingTheme) => void;
+};
+
+function ThemePicker({
+  label,
+  description,
+  value,
+  onChange,
+}: ThemePickerProps) {
+  return (
+    <fieldset className="theme-picker">
+      <legend>{label}</legend>
+      <p>{description}</p>
+      <div className="theme-options">
+        {THEMES.map((theme) => (
+          <button
+            type="button"
+            className={`theme-option ${value === theme.id ? "is-selected" : ""}`}
+            data-preview-theme={theme.id}
+            aria-pressed={value === theme.id}
+            onClick={() => onChange(theme.id)}
+            key={theme.id}
+          >
+            <span className="theme-swatch" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </span>
+            <span>
+              <strong>{theme.name}</strong>
+              <small>{theme.description}</small>
+            </span>
+            {value === theme.id && <Check size={17} aria-hidden="true" />}
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
 
 export default function PlannerDashboard() {
   const [loading, setLoading] = useState(true);
@@ -31,6 +87,11 @@ export default function PlannerDashboard() {
   const [copied, setCopied] = useState(false);
   const [coupleNames, setCoupleNames] = useState("");
   const [eventDate, setEventDate] = useState("");
+  const [galleryTheme, setGalleryTheme] =
+    useState<WeddingTheme>("classic");
+  const [cameraTheme, setCameraTheme] =
+    useState<WeddingTheme>("midnight");
+  const [saved, setSaved] = useState(false);
 
   const loadDashboard = useCallback(async () => {
     try {
@@ -41,6 +102,12 @@ export default function PlannerDashboard() {
       }
       setWedding(result.wedding);
       setPhotos(result.photos || []);
+      if (result.wedding) {
+        setCoupleNames(result.wedding.couple_names);
+        setEventDate(result.wedding.event_date || "");
+        setGalleryTheme(result.wedding.gallery_theme || "classic");
+        setCameraTheme(result.wedding.camera_theme || "midnight");
+      }
     } catch (dashboardError) {
       setError(
         dashboardError instanceof Error
@@ -86,6 +153,10 @@ export default function PlannerDashboard() {
         throw new Error(result.error || "Could not create the wedding.");
       }
       setWedding(result.wedding);
+      if (result.wedding) {
+        setGalleryTheme(result.wedding.gallery_theme || "classic");
+        setCameraTheme(result.wedding.camera_theme || "midnight");
+      }
     } catch (createError) {
       setError(
         createError instanceof Error
@@ -119,6 +190,45 @@ export default function PlannerDashboard() {
         toggleError instanceof Error
           ? toggleError.message
           : "Could not change upload status.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function saveSettings(event: FormEvent) {
+    event.preventDefault();
+    if (!wedding) return;
+    setBusy(true);
+    setError("");
+    setSaved(false);
+
+    try {
+      const response = await fetch(`/api/planner/weddings/${wedding.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          coupleNames,
+          eventDate: eventDate || null,
+          galleryTheme,
+          cameraTheme,
+        }),
+      });
+      const result = (await response.json()) as PlannerPayload;
+      if (!response.ok) {
+        throw new Error(result.error || "Could not save the wedding settings.");
+      }
+      if (result.wedding) {
+        setWedding(result.wedding);
+        setCoupleNames(result.wedding.couple_names);
+      }
+      setSaved(true);
+      window.setTimeout(() => setSaved(false), 2200);
+    } catch (settingsError) {
+      setError(
+        settingsError instanceof Error
+          ? settingsError.message
+          : "Could not save the wedding settings.",
       );
     } finally {
       setBusy(false);
@@ -228,7 +338,7 @@ export default function PlannerDashboard() {
   }
 
   return (
-    <main className="dashboard">
+    <main className="dashboard" data-theme={galleryTheme}>
       <nav className="dashboard-nav">
         <span className="wordmark">WEDDING DROP</span>
         <span className="public-label">PUBLIC PLANNER PAGE</span>
@@ -268,6 +378,76 @@ export default function PlannerDashboard() {
           </button>
         </div>
       )}
+
+      <section className="settings-panel">
+        <div className="settings-intro">
+          <Palette size={24} strokeWidth={1.5} aria-hidden="true" />
+          <p className="eyebrow">WEDDING DETAILS</p>
+          <h2>Make the page feel like their day.</h2>
+          <p>
+            Update the names at any time and choose how the gallery and guest
+            camera should look.
+          </p>
+        </div>
+
+        <form className="settings-form" onSubmit={saveSettings}>
+          <div className="settings-fields">
+            <label>
+              Wedding name
+              <input
+                value={coupleNames}
+                onChange={(event) => setCoupleNames(event.target.value)}
+                maxLength={80}
+                required
+              />
+            </label>
+            <label>
+              Wedding date
+              <input
+                type="date"
+                value={eventDate}
+                onChange={(event) => setEventDate(event.target.value)}
+              />
+            </label>
+          </div>
+
+          <div className="theme-settings">
+            <ThemePicker
+              label="Gallery theme"
+              description="Applied to this wedding gallery."
+              value={galleryTheme}
+              onChange={setGalleryTheme}
+            />
+            <ThemePicker
+              label="Guest camera theme"
+              description="Shown after guests scan the QR."
+              value={cameraTheme}
+              onChange={setCameraTheme}
+            />
+          </div>
+
+          <div className="settings-actions">
+            <button className="button button-dark" disabled={busy}>
+              {busy ? (
+                <LoaderCircle className="spin" size={18} aria-hidden="true" />
+              ) : saved ? (
+                <Check size={18} aria-hidden="true" />
+              ) : (
+                <Save size={18} aria-hidden="true" />
+              )}
+              {saved ? "Saved" : "Save changes"}
+            </button>
+            <a
+              className="text-link"
+              href={`/w/${wedding.public_token}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Preview guest camera
+            </a>
+          </div>
+        </form>
+      </section>
 
       <section className="qr-panel">
         <div className="qr-copy">

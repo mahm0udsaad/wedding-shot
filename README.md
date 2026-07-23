@@ -8,8 +8,9 @@ page displays the gallery and provides the QR code.
 
 1. Rotate the service-role key that was shared in chat.
 2. Copy the new key into `SUPABASE_SERVICE_ROLE_KEY` in `.env.local`.
-3. In the Supabase SQL editor, run:
-   `supabase/migrations/202607240001_wedding_drop.sql`
+3. In the Supabase SQL editor, run the files in `supabase/migrations/` in
+   filename order. Existing installations must include
+   `202607240002_wedding_customization.sql`.
 4. Start the app:
 
 ```bash
@@ -18,7 +19,9 @@ npm run dev
 
 Open `http://localhost:3000/planner` to create the wedding. The generated QR
 points guests to `/w/[public-token]`. `/demo` previews the guest camera without
-uploading to Supabase.
+uploading to Supabase. The planner can edit the wedding name and date, choose
+separate gallery and camera themes, preview the guest page, and download the QR
+code as a PNG.
 
 ## Environment variables
 

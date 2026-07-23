@@ -16,7 +16,7 @@ export default async function GuestPage({ params }: GuestPageProps) {
     const supabase = getSupabaseAdmin();
     const result = await supabase
       .from("weddings")
-      .select("couple_names,event_date,is_upload_open")
+      .select("couple_names,event_date,is_upload_open,camera_theme")
       .eq("public_token", token)
       .maybeSingle();
 
@@ -52,6 +52,7 @@ export default async function GuestPage({ params }: GuestPageProps) {
       eventDate={dateLabel}
       token={token}
       uploadOpen={wedding.is_upload_open}
+      theme={wedding.camera_theme}
     />
   );
 }
